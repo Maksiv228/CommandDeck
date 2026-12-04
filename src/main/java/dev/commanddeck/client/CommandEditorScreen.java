@@ -42,7 +42,9 @@ public final class CommandEditorScreen extends Screen {
         parameterTop = 184;
         template.setResponder(value -> {
             CommandTemplate.synchronizeParameters(entry);
-            rebuildParameterFields();
+            if (!new java.util.ArrayList<>(defaultFields.keySet()).equals(CommandTemplate.parameterNames(value))) {
+                rebuildParameterFields();
+            }
         });
 
         dangerousButton = Button.builder(dangerLabel(), button -> {
@@ -82,8 +84,6 @@ public final class CommandEditorScreen extends Screen {
         int shown = 0;
         for (CommandParameter parameter : entry.parameters) {
             if (shown >= availableRows) break;
-            this.addRenderableWidget(new net.minecraft.client.gui.components.StringWidget(
-                    left, y + 5, 76, 12, Component.literal(parameter.name), this.font));
             EditBox value = new EditBox(this.font, left + 82, y, 218, 20,
                     Component.translatable("screen.commanddeck.editor.parameter_default"));
             value.setMaxLength(256);
@@ -139,6 +139,14 @@ public final class CommandEditorScreen extends Screen {
                 left, 20, 0xFFFFFFFF, true);
         graphics.text(this.font, Component.translatable("screen.commanddeck.editor.parameters_auto"),
                 left, 164, 0xFFAAAAAA, false);
+        int y = parameterTop + 6;
+        int shown = 0;
+        int availableRows = Math.max(1, (this.height - parameterTop - 78) / 25);
+        for (CommandParameter parameter : entry.parameters) {
+            if (shown++ >= availableRows) break;
+            graphics.text(this.font, Component.literal(parameter.name), left, y, 0xFFFFFFFF, false);
+            y += 25;
+        }
         if (entry.parameters.size() > defaultFields.size()) {
             graphics.text(this.font, Component.translatable("screen.commanddeck.editor.parameters_hidden",
                     entry.parameters.size() - defaultFields.size()), left, this.height - 76, 0xFFFFCC66, false);
