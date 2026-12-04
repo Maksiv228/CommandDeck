@@ -30,7 +30,6 @@ public final class CommandEditorScreen extends Screen {
     private final Map<String, EditBox> defaultFields = new LinkedHashMap<>();
     private final java.util.List<Button> suggestionButtons = new java.util.ArrayList<>();
     private int parameterTop;
-    private String suggestionQuery = "";
 
     public CommandEditorScreen(Screen parent, CommandEntry entry, Runnable onSaved) {
         super(Component.translatable("screen.commanddeck.editor.title"));
@@ -55,6 +54,7 @@ public final class CommandEditorScreen extends Screen {
             }
             requestSuggestions(value);
         });
+        requestSuggestions(template.getValue());
 
         dangerousButton = Button.builder(dangerLabel(), button -> {
             entry.dangerous = !entry.dangerous;
@@ -93,7 +93,6 @@ public final class CommandEditorScreen extends Screen {
     private void requestSuggestions(String raw) {
         for (Button button : suggestionButtons) this.removeWidget(button);
         suggestionButtons.clear();
-        suggestionQuery = raw;
         if (this.minecraft == null || this.minecraft.player == null || raw == null || raw.isBlank()) return;
         String command = raw.startsWith("/") ? raw.substring(1) : raw;
         if (command.isBlank()) return;
@@ -174,8 +173,9 @@ public final class CommandEditorScreen extends Screen {
             return;
         }
         List<CommandEntry> entries = CommandLibraryStore.load();
-        if (requestedKey >= 0 && entries.stream().anyMatch(existing ->
-                !existing.id.equals(entry.id) && existing.keyCode == requestedKey)) {
+        final int keyForCheck = requestedKey;
+        if (keyForCheck >= 0 && entries.stream().anyMatch(existing ->
+                !existing.id.equals(entry.id) && existing.keyCode == keyForCheck)) {
             bindingConflict = true;
             return;
         }
@@ -191,6 +191,7 @@ public final class CommandEditorScreen extends Screen {
         entries.removeIf(existing -> existing.id.equals(entry.id));
         entries.add(entry);
         CommandLibraryStore.save(entries);
+        CommandDeckClient.refreshBindings();
         onSaved.run();
         this.minecraft.gui.setScreen(parent);
     }
