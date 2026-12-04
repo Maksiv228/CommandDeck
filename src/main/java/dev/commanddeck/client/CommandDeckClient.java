@@ -24,7 +24,7 @@ public final class CommandDeckClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openLibrary.consumeClick()) {
                 if (client.player != null) {
-                    client.gui.setScreen(new CommandDeckScreen(client.screen));
+                    client.gui.setScreen(new CommandDeckScreen(null));
                 }
             }
         });
