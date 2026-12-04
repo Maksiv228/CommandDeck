@@ -25,7 +25,7 @@ public final class CommandEditorScreen extends Screen {
     private int selectedParameter = -1;
 
     public CommandEditorScreen(Screen parent, CommandEntry entry, Runnable onSaved) {
-        super(Component.literal("Edit command"));
+        super(Component.translatable("screen.commanddeck.editor.title"));
         this.parent = parent;
         this.entry = entry;
         this.onSaved = onSaved;
@@ -35,20 +35,23 @@ public final class CommandEditorScreen extends Screen {
     protected void init() {
         int left = this.width / 2 - 150;
         int y = 38;
-        name = field(left, y, "Command name", entry.name); y += 42;
-        category = field(left, y, "Category", entry.category); y += 42;
-        template = field(left, y, "Command template (use {{name}})", entry.template); y += 42;
-        parameterName = field(left, y, "Parameter name", ""); y += 42;
-        parameterDefault = field(left, y, "Parameter default value", ""); y += 42;
-        parameterHint = field(left, y, "Parameter hint", ""); y += 42;
+        name = field(left, y, "screen.commanddeck.editor.name", entry.name); y += 42;
+        category = field(left, y, "screen.commanddeck.editor.category", entry.category); y += 42;
+        template = field(left, y, "screen.commanddeck.editor.template", entry.template); y += 42;
+        parameterName = field(left, y, "screen.commanddeck.editor.parameter_name", ""); y += 42;
+        parameterDefault = field(left, y, "screen.commanddeck.editor.parameter_default", ""); y += 42;
+        parameterHint = field(left, y, "screen.commanddeck.editor.parameter_hint", ""); y += 42;
 
-        parameterAction = Button.builder(Component.literal("Add parameter"), button -> addOrUpdateParameter())
+        parameterAction = Button.builder(Component.translatable("screen.commanddeck.editor.add_parameter"),
+                button -> addOrUpdateParameter())
                 .bounds(left, y, 145, 20).build();
         this.addRenderableWidget(parameterAction);
-        this.addRenderableWidget(Button.builder(Component.literal("Edit next"), button -> selectNextParameter())
+        this.addRenderableWidget(Button.builder(Component.translatable("screen.commanddeck.editor.next_parameter"),
+                button -> selectNextParameter())
                 .bounds(left + 155, y, 145, 20).build());
         y += 25;
-        this.addRenderableWidget(Button.builder(Component.literal("Remove selected"), button -> removeSelectedParameter())
+        this.addRenderableWidget(Button.builder(Component.translatable("screen.commanddeck.editor.remove_parameter"),
+                button -> removeSelectedParameter())
                 .bounds(left, y, 145, 20).build());
         dangerousButton = Button.builder(dangerLabel(), button -> {
             entry.dangerous = !entry.dangerous;
@@ -56,27 +59,32 @@ public final class CommandEditorScreen extends Screen {
         }).bounds(left + 155, y, 145, 20).build();
         this.addRenderableWidget(dangerousButton);
 
-        this.addRenderableWidget(Button.builder(Component.literal("Save"), button -> save())
+        this.addRenderableWidget(Button.builder(Component.translatable("screen.commanddeck.editor.save"), button -> save())
                 .bounds(left, this.height - 32, 145, 20).build());
-        this.addRenderableWidget(Button.builder(Component.literal("Preview"), button -> preview())
+        this.addRenderableWidget(Button.builder(Component.translatable("screen.commanddeck.editor.preview"), button -> preview())
                 .bounds(left + 155, this.height - 32, 145, 20).build());
         updateParameterStatus();
     }
 
     private Component dangerLabel() {
-        return Component.literal("Dangerous: " + (entry.dangerous ? "ON" : "OFF"));
+        return Component.translatable(entry.dangerous
+                ? "screen.commanddeck.editor.dangerous_on"
+                : "screen.commanddeck.editor.dangerous_off");
     }
 
     private void updateParameterStatus() {
         if (parameterAction != null) {
-            parameterAction.setMessage(Component.literal(selectedParameter >= 0 ? "Update parameter" : "Add parameter"));
+            parameterAction.setMessage(Component.translatable(selectedParameter >= 0
+                    ? "screen.commanddeck.editor.update_parameter"
+                    : "screen.commanddeck.editor.add_parameter"));
         }
     }
 
-    private EditBox field(int x, int y, String hint, String value) {
-        EditBox box = new EditBox(this.font, x, y, 300, 20, Component.literal(hint));
+    private EditBox field(int x, int y, String translationKey, String value) {
+        Component hint = Component.translatable(translationKey);
+        EditBox box = new EditBox(this.font, x, y, 300, 20, hint);
         box.setMaxLength(512);
-        box.setHint(Component.literal(hint));
+        box.setHint(hint);
         box.setValue(value == null ? "" : value);
         this.addRenderableWidget(box);
         return box;
@@ -123,8 +131,12 @@ public final class CommandEditorScreen extends Screen {
     }
 
     private void save() {
-        entry.name = name.getValue().isBlank() ? "Untitled command" : name.getValue().trim();
-        entry.category = category.getValue().isBlank() ? "General" : category.getValue().trim();
+        entry.name = name.getValue().isBlank()
+                ? Component.translatable("screen.commanddeck.editor.untitled").getString()
+                : name.getValue().trim();
+        entry.category = category.getValue().isBlank()
+                ? Component.translatable("screen.commanddeck.editor.general").getString()
+                : category.getValue().trim();
         entry.template = template.getValue().trim();
         List<CommandEntry> entries = CommandLibraryStore.load();
         entries.removeIf(existing -> existing.id.equals(entry.id));
@@ -145,10 +157,12 @@ public final class CommandEditorScreen extends Screen {
     public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor graphics,
                                    int mouseX, int mouseY, float delta) {
         super.extractRenderState(graphics, mouseX, mouseY, delta);
-        graphics.text(this.font, "COMMAND DETAILS", this.width / 2 - 150, 20, 0xFFFFFFFF, true);
-        String selected = selectedParameter >= 0 && selectedParameter < entry.parameters.size()
-                ? "Editing: " + entry.parameters.get(selectedParameter).name
-                : "Parameters: " + entry.parameters.size() + "  (Edit next to modify)";
+        graphics.text(this.font, Component.translatable("screen.commanddeck.editor.heading"),
+                this.width / 2 - 150, 20, 0xFFFFFFFF, true);
+        Component selected = selectedParameter >= 0 && selectedParameter < entry.parameters.size()
+                ? Component.translatable("screen.commanddeck.editor.editing_parameter",
+                    entry.parameters.get(selectedParameter).name)
+                : Component.translatable("screen.commanddeck.editor.parameter_count", entry.parameters.size());
         graphics.text(this.font, selected, this.width / 2 - 150, this.height - 55, 0xFFAAAAAA, false);
     }
 
