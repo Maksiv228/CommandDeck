@@ -25,6 +25,8 @@ public final class CommandEditorScreen extends Screen {
     private EditBox category;
     private EditBox template;
     private Button dangerousButton;
+    private EditBox keyCodeField;
+    private boolean bindingConflict;
     private final Map<String, EditBox> defaultFields = new LinkedHashMap<>();
     private final java.util.List<Button> suggestionButtons = new java.util.ArrayList<>();
     private int parameterTop;
@@ -59,6 +61,12 @@ public final class CommandEditorScreen extends Screen {
             dangerousButton.setMessage(dangerLabel());
         }).bounds(left, this.height - 60, 145, 20).build();
         this.addRenderableWidget(dangerousButton);
+        keyCodeField = new EditBox(this.font, left + 155, this.height - 60, 145, 20,
+                Component.translatable("screen.commanddeck.editor.keybind"));
+        keyCodeField.setMaxLength(8);
+        keyCodeField.setHint(Component.translatable("screen.commanddeck.editor.keybind_hint"));
+        keyCodeField.setValue(entry.keyCode < 0 ? "" : Integer.toString(entry.keyCode));
+        this.addRenderableWidget(keyCodeField);
         this.addRenderableWidget(Button.builder(Component.translatable("screen.commanddeck.editor.save"), button -> save())
                 .bounds(left, this.height - 32, 145, 20).build());
         this.addRenderableWidget(Button.builder(Component.translatable("screen.commanddeck.editor.preview"), button -> preview())
@@ -153,6 +161,25 @@ public final class CommandEditorScreen extends Screen {
 
     private void save() {
         collectDefaults();
+        bindingConflict = false;
+        int requestedKey = -1;
+        try {
+            if (!keyCodeField.getValue().isBlank()) requestedKey = Integer.parseInt(keyCodeField.getValue().trim());
+        } catch (NumberFormatException ignored) {
+            bindingConflict = true;
+            return;
+        }
+        if (requestedKey < -1 || requestedKey > 512) {
+            bindingConflict = true;
+            return;
+        }
+        List<CommandEntry> entries = CommandLibraryStore.load();
+        if (requestedKey >= 0 && entries.stream().anyMatch(existing ->
+                !existing.id.equals(entry.id) && existing.keyCode == requestedKey)) {
+            bindingConflict = true;
+            return;
+        }
+        entry.keyCode = requestedKey;
         entry.name = name.getValue().isBlank()
                 ? Component.translatable("screen.commanddeck.editor.untitled").getString()
                 : name.getValue().trim();
@@ -161,7 +188,6 @@ public final class CommandEditorScreen extends Screen {
                 : category.getValue().trim();
         entry.template = template.getValue().trim();
         CommandTemplate.synchronizeParameters(entry);
-        List<CommandEntry> entries = CommandLibraryStore.load();
         entries.removeIf(existing -> existing.id.equals(entry.id));
         entries.add(entry);
         CommandLibraryStore.save(entries);
@@ -189,6 +215,12 @@ public final class CommandEditorScreen extends Screen {
                 left, 164, 0xFFAAAAAA, false);
         graphics.text(this.font, Component.translatable("screen.commanddeck.editor.parameters_auto"),
                 left, 207, 0xFFAAAAAA, false);
+        graphics.text(this.font, Component.translatable("screen.commanddeck.editor.keybind_label"),
+                left + 155, this.height - 76, 0xFFAAAAAA, false);
+        if (bindingConflict) {
+            graphics.text(this.font, Component.translatable("screen.commanddeck.editor.keybind_conflict"),
+                    left, this.height - 76, 0xFFFF5555, false);
+        }
         int y = parameterTop + 6;
         int shown = 0;
         int availableRows = Math.max(1, (this.height - parameterTop - 78) / 25);
