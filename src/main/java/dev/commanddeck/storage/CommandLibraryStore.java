@@ -2,6 +2,8 @@ package dev.commanddeck.storage;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.google.gson.reflect.TypeToken;
 import dev.commanddeck.model.CommandEntry;
 import dev.commanddeck.model.CommandProfile;
@@ -21,6 +23,13 @@ public final class CommandLibraryStore {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Type PROFILE_LIST = new TypeToken<List<CommandProfile>>() {}.getType();
     private static final Type COMMAND_LIST = new TypeToken<List<CommandEntry>>() {}.getType();
+
+    private static final class ProfileDocument {
+        String format = "commanddeck-profile";
+        int version = 1;
+        CommandProfile profile;
+        ProfileDocument(CommandProfile profile) { this.profile = profile; }
+    }
 
     private CommandLibraryStore() {}
 
@@ -112,7 +121,7 @@ public final class CommandLibraryStore {
     public static boolean exportProfile(CommandProfile profile, Path target) {
         try {
             Files.createDirectories(target.toAbsolutePath().getParent());
-            writeAtomically(target, GSON.toJson(profile));
+            writeAtomically(target, GSON.toJson(new ProfileDocument(profile)));
             return Files.exists(target);
         } catch (Exception exception) {
             System.err.println("[CommandDeck] Profile export failed: " + exception.getMessage());
@@ -122,7 +131,16 @@ public final class CommandLibraryStore {
 
     public static CommandProfile importProfile(Path source) {
         try (Reader reader = Files.newBufferedReader(source)) {
-            CommandProfile profile = GSON.fromJson(reader, CommandProfile.class);
+            JsonObject root = JsonParser.parseReader(reader).getAsJsonObject();
+            CommandProfile profile;
+            if (root.has("format")) {
+                if (!"commanddeck-profile".equals(root.get("format").getAsString())
+                        || !root.has("version") || root.get("version").getAsInt() > 1
+                        || !root.has("profile")) return null;
+                profile = GSON.fromJson(root.getAsJsonObject("profile"), CommandProfile.class);
+            } else {
+                profile = GSON.fromJson(root, CommandProfile.class);
+            }
             if (profile == null || profile.commands == null || profile.name == null
                     || profile.name.isBlank()) return null;
             profile.id = UUID.randomUUID().toString();
