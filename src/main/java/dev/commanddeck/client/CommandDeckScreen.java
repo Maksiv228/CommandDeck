@@ -88,6 +88,7 @@ public final class CommandDeckScreen extends Screen {
         int next = Math.floorMod(current + direction, profiles.size());
         activeProfileId = profiles.get(next).id;
         CommandLibraryStore.saveActiveProfileId(activeProfileId);
+        CommandDeckClient.refreshBindings();
         entries = new ArrayList<>(activeProfile().commands);
         status = "";
         rebuildCommandButtons();
@@ -99,6 +100,7 @@ public final class CommandDeckScreen extends Screen {
         CommandLibraryStore.saveProfiles(profiles);
         activeProfileId = profile.id;
         CommandLibraryStore.saveActiveProfileId(activeProfileId);
+        CommandDeckClient.refreshBindings();
         entries = new ArrayList<>();
         status = Component.translatable("screen.commanddeck.profile.created").getString();
         rebuildCommandButtons();
@@ -136,6 +138,7 @@ public final class CommandDeckScreen extends Screen {
         CommandLibraryStore.saveProfiles(profiles);
         activeProfileId = imported.id;
         CommandLibraryStore.saveActiveProfileId(activeProfileId);
+        CommandDeckClient.refreshBindings();
         entries = new ArrayList<>(imported.commands);
         status = Component.translatable("screen.commanddeck.profile.imported", imported.name).getString();
         rebuildCommandButtons();
