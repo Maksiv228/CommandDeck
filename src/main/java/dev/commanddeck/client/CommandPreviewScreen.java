@@ -19,7 +19,7 @@ public final class CommandPreviewScreen extends Screen {
     private final CommandEntry entry;
     private final List<EditBox> values = new ArrayList<>();
     private String preview = "";
-    private boolean awaitingDangerConfirmation;
+    private String confirmedDangerCommand;
 
     public CommandPreviewScreen(Screen parent, CommandEntry entry) {
         super(Component.translatable("screen.commanddeck.preview.title"));
@@ -69,7 +69,7 @@ public final class CommandPreviewScreen extends Screen {
 
     private void refreshPreview() {
         preview = CommandTemplate.render(entry, collectValues());
-        awaitingDangerConfirmation = false;
+        confirmedDangerCommand = null;
     }
 
     private boolean validate(Map<String, String> current) {
@@ -100,8 +100,8 @@ public final class CommandPreviewScreen extends Screen {
         if (!validate(current)) return;
         String command = CommandTemplate.render(entry, current).trim();
         if (command.isBlank()) return;
-        if (entry.dangerous && !awaitingDangerConfirmation) {
-            awaitingDangerConfirmation = true;
+        if (entry.dangerous && !command.equals(confirmedDangerCommand)) {
+            confirmedDangerCommand = command;
             preview = Component.translatable("screen.commanddeck.preview.danger_warning").getString();
             return;
         }
