@@ -182,6 +182,7 @@ public final class CommandDeckScreen extends Screen {
         entries.removeIf(existing -> existing.id.equals(entry.id));
         activeProfile().commands = new ArrayList<>(entries);
         CommandLibraryStore.saveProfiles(profiles);
+        CommandDeckClient.refreshBindings();
         rebuildCommandButtons();
     }
 
