@@ -19,11 +19,13 @@ public final class CommandDeckScreen extends Screen {
     private List<CommandProfile> profiles;
     private List<CommandEntry> entries;
     private final List<Button> commandButtons = new ArrayList<>();
+    private EditBox profileName;
     private EditBox search;
     private EditBox jsonPath;
     private int listTop;
     private String activeProfileId;
     private String status = "";
+    private boolean confirmingDelete;
 
     public CommandDeckScreen(Screen parent) {
         super(Component.translatable("screen.commanddeck.library.title"));
@@ -49,22 +51,33 @@ public final class CommandDeckScreen extends Screen {
                 .bounds(left, 38, 28, 20).build());
         this.addRenderableWidget(Button.builder(Component.literal("›"), button -> switchProfile(1))
                 .bounds(left + 272, 38, 28, 20).build());
+        profileName = new EditBox(this.font, left + 36, 38, 230, 20,
+                Component.translatable("screen.commanddeck.profile.name"));
+        profileName.setMaxLength(80);
+        profileName.setHint(Component.translatable("screen.commanddeck.profile.name_hint"));
+        profileName.setValue(activeProfile().name);
+        this.addRenderableWidget(profileName);
 
         this.addRenderableWidget(Button.builder(Component.translatable("screen.commanddeck.profile.new"),
                 button -> createProfile()).bounds(left, 64, 96, 20).build());
-        this.addRenderableWidget(Button.builder(Component.translatable("screen.commanddeck.profile.export"),
-                button -> exportProfile()).bounds(left + 102, 64, 96, 20).build());
-        this.addRenderableWidget(Button.builder(Component.translatable("screen.commanddeck.profile.import"),
-                button -> importProfile()).bounds(left + 204, 64, 96, 20).build());
+        this.addRenderableWidget(Button.builder(Component.translatable("screen.commanddeck.profile.rename"),
+                button -> renameProfile()).bounds(left + 102, 64, 96, 20).build());
+        this.addRenderableWidget(Button.builder(Component.translatable("screen.commanddeck.profile.delete"),
+                button -> deleteProfile()).bounds(left + 204, 64, 96, 20).build());
 
-        jsonPath = new EditBox(this.font, left, 90, 300, 20,
+        this.addRenderableWidget(Button.builder(Component.translatable("screen.commanddeck.profile.export"),
+                button -> exportProfile()).bounds(left, 90, 145, 20).build());
+        this.addRenderableWidget(Button.builder(Component.translatable("screen.commanddeck.profile.import"),
+                button -> importProfile()).bounds(left + 155, 90, 145, 20).build());
+
+        jsonPath = new EditBox(this.font, left, 116, 300, 20,
                 Component.translatable("screen.commanddeck.profile.json_path"));
         jsonPath.setMaxLength(512);
         jsonPath.setHint(Component.translatable("screen.commanddeck.profile.json_path_hint"));
         jsonPath.setValue("config/commanddeck/exports/profile.json");
         this.addRenderableWidget(jsonPath);
 
-        search = new EditBox(this.font, left, 116, 300, 20,
+        search = new EditBox(this.font, left, 142, 300, 20,
                 Component.translatable("screen.commanddeck.library.search"));
         search.setHint(Component.translatable("screen.commanddeck.library.search_hint"));
         search.setResponder(value -> rebuildCommandButtons());
@@ -76,7 +89,7 @@ public final class CommandDeckScreen extends Screen {
         this.addRenderableWidget(Button.builder(Component.translatable("screen.commanddeck.close"), button -> this.onClose())
                 .bounds(left + 155, this.height - 34, 145, 20).build());
 
-        this.listTop = 145;
+        this.listTop = 171;
         rebuildCommandButtons();
     }
 
@@ -90,19 +103,70 @@ public final class CommandDeckScreen extends Screen {
         CommandLibraryStore.saveActiveProfileId(activeProfileId);
         CommandDeckClient.refreshBindings();
         entries = new ArrayList<>(activeProfile().commands);
+        profileName.setValue(activeProfile().name);
+        confirmingDelete = false;
         status = "";
         rebuildCommandButtons();
     }
 
+    private String uniqueProfileName(String requested) {
+        String base = requested == null || requested.isBlank()
+                ? "Профиль " + (profiles.size() + 1) : requested.trim();
+        String candidate = base;
+        int suffix = 2;
+        while (containsProfileName(candidate, null)) candidate = base + " (" + suffix++ + ")";
+        return candidate;
+    }
+
     private void createProfile() {
-        CommandProfile profile = new CommandProfile("Профиль " + (profiles.size() + 1));
+        CommandProfile profile = new CommandProfile(uniqueProfileName(profileName.getValue()));
         profiles.add(profile);
         CommandLibraryStore.saveProfiles(profiles);
         activeProfileId = profile.id;
         CommandLibraryStore.saveActiveProfileId(activeProfileId);
         CommandDeckClient.refreshBindings();
         entries = new ArrayList<>();
+        profileName.setValue(profile.name);
+        confirmingDelete = false;
         status = Component.translatable("screen.commanddeck.profile.created").getString();
+        rebuildCommandButtons();
+    }
+
+    private void renameProfile() {
+        String requested = profileName.getValue().trim();
+        if (requested.isBlank()) {
+            status = Component.translatable("screen.commanddeck.profile.name_required").getString();
+            return;
+        }
+        if (containsProfileName(requested, activeProfileId)) {
+            status = Component.translatable("screen.commanddeck.profile.name_exists").getString();
+            return;
+        }
+        activeProfile().name = requested;
+        CommandLibraryStore.saveProfiles(profiles);
+        status = Component.translatable("screen.commanddeck.profile.renamed").getString();
+    }
+
+    private void deleteProfile() {
+        if (profiles.size() <= 1) {
+            status = Component.translatable("screen.commanddeck.profile.last_profile").getString();
+            confirmingDelete = false;
+            return;
+        }
+        if (!confirmingDelete) {
+            confirmingDelete = true;
+            status = Component.translatable("screen.commanddeck.profile.confirm_delete").getString();
+            return;
+        }
+        profiles.removeIf(profile -> profile.id.equals(activeProfileId));
+        activeProfileId = profiles.get(0).id;
+        CommandLibraryStore.saveProfiles(profiles);
+        CommandLibraryStore.saveActiveProfileId(activeProfileId);
+        CommandDeckClient.refreshBindings();
+        entries = new ArrayList<>(activeProfile().commands);
+        profileName.setValue(activeProfile().name);
+        confirmingDelete = false;
+        status = Component.translatable("screen.commanddeck.profile.deleted").getString();
         rebuildCommandButtons();
     }
 
@@ -141,26 +205,22 @@ public final class CommandDeckScreen extends Screen {
             status = Component.translatable("screen.commanddeck.profile.import_failed").getString();
             return;
         }
-        String baseName = imported.name;
-        String candidate = baseName;
-        int suffix = 2;
-        while (containsProfileName(candidate)) {
-            candidate = baseName + " (" + suffix++ + ")";
-        }
-        imported.name = candidate;
+        imported.name = uniqueProfileName(imported.name);
         profiles.add(imported);
         CommandLibraryStore.saveProfiles(profiles);
         activeProfileId = imported.id;
         CommandLibraryStore.saveActiveProfileId(activeProfileId);
         CommandDeckClient.refreshBindings();
         entries = new ArrayList<>(imported.commands);
+        profileName.setValue(imported.name);
+        confirmingDelete = false;
         status = Component.translatable("screen.commanddeck.profile.imported", imported.name).getString();
         rebuildCommandButtons();
     }
 
-    private boolean containsProfileName(String name) {
+    private boolean containsProfileName(String name, String excludedId) {
         for (CommandProfile profile : profiles) {
-            if (profile.name.equalsIgnoreCase(name)) return true;
+            if (!profile.id.equals(excludedId) && profile.name.equalsIgnoreCase(name)) return true;
         }
         return false;
     }
@@ -214,8 +274,6 @@ public final class CommandDeckScreen extends Screen {
         int left = this.width / 2 - 150;
         graphics.text(this.font, Component.translatable("screen.commanddeck.library.heading"),
                 left, 20, 0xFFFFFFFF, true);
-        graphics.text(this.font, Component.literal(activeProfile().name),
-                left + 38, 43, 0xFFFFFFFF, true);
         if (!status.isBlank()) {
             graphics.text(this.font, Component.literal(status), left, this.height - 48, 0xFFAAAAAA, false);
         }
