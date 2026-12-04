@@ -19,7 +19,7 @@ public final class CommandDeckScreen extends Screen {
     private int listTop;
 
     public CommandDeckScreen(Screen parent) {
-        super(Component.literal("CommandDeck"));
+        super(Component.translatable("screen.commanddeck.library.title"));
         this.parent = parent;
         this.entries = new ArrayList<>(CommandLibraryStore.load());
     }
@@ -27,15 +27,16 @@ public final class CommandDeckScreen extends Screen {
     @Override
     protected void init() {
         int left = this.width / 2 - 150;
-        this.search = new EditBox(this.font, left, 42, 300, 20, Component.literal("Search"));
-        this.search.setHint(Component.literal("Search commands..."));
+        this.search = new EditBox(this.font, left, 42, 300, 20,
+                Component.translatable("screen.commanddeck.library.search"));
+        this.search.setHint(Component.translatable("screen.commanddeck.library.search_hint"));
         this.search.setResponder(value -> rebuildCommandButtons());
         this.addRenderableWidget(this.search);
 
-        this.addRenderableWidget(Button.builder(Component.literal("+ New command"), button ->
+        this.addRenderableWidget(Button.builder(Component.translatable("screen.commanddeck.library.new_command"), button ->
                 this.minecraft.gui.setScreen(new CommandEditorScreen(this, new CommandEntry(), this::reload)))
                 .bounds(left, this.height - 34, 145, 20).build());
-        this.addRenderableWidget(Button.builder(Component.literal("Close"), button -> this.onClose())
+        this.addRenderableWidget(Button.builder(Component.translatable("screen.commanddeck.close"), button -> this.onClose())
                 .bounds(left + 155, this.height - 34, 145, 20).build());
 
         this.listTop = 76;
@@ -60,7 +61,7 @@ public final class CommandDeckScreen extends Screen {
                     Component.literal(entry.name + "  ·  " + entry.category),
                     button -> this.minecraft.gui.setScreen(new CommandEditorScreen(this, entry, this::reload)))
                     .bounds(left, y, 225, 20).build();
-            Button delete = Button.builder(Component.literal("Delete"), button -> delete(entry))
+            Button delete = Button.builder(Component.translatable("screen.commanddeck.delete"), button -> delete(entry))
                     .bounds(left + 231, y, 69, 20).build();
             commandButtons.add(edit);
             commandButtons.add(delete);
@@ -88,11 +89,14 @@ public final class CommandDeckScreen extends Screen {
     public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor graphics,
                                    int mouseX, int mouseY, float delta) {
         super.extractRenderState(graphics, mouseX, mouseY, delta);
-        graphics.text(this.font, "Your reusable commands", this.width / 2 - 150, 25, 0xFFFFFFFF, true);
+        graphics.text(this.font, Component.translatable("screen.commanddeck.library.heading"),
+                this.width / 2 - 150, 25, 0xFFFFFFFF, true);
         if (entries.isEmpty()) {
-            graphics.text(this.font, "No commands yet. Create your first command.", this.width / 2 - 145, 86, 0xFFAAAAAA, false);
+            graphics.text(this.font, Component.translatable("screen.commanddeck.library.empty"),
+                    this.width / 2 - 145, 86, 0xFFAAAAAA, false);
         } else if (commandButtons.isEmpty()) {
-            graphics.text(this.font, "No matching commands.", this.width / 2 - 145, 86, 0xFFAAAAAA, false);
+            graphics.text(this.font, Component.translatable("screen.commanddeck.library.no_matches"),
+                    this.width / 2 - 145, 86, 0xFFAAAAAA, false);
         }
     }
 
