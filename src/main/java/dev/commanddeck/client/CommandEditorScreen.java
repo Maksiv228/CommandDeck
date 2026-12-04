@@ -20,6 +20,9 @@ public final class CommandEditorScreen extends Screen {
     private EditBox parameterName;
     private EditBox parameterDefault;
     private EditBox parameterHint;
+    private Button parameterAction;
+    private Button dangerousButton;
+    private int selectedParameter = -1;
 
     public CommandEditorScreen(Screen parent, CommandEntry entry, Runnable onSaved) {
         super(Component.literal("Edit command"));
@@ -35,18 +38,39 @@ public final class CommandEditorScreen extends Screen {
         name = field(left, y, "Command name", entry.name); y += 42;
         category = field(left, y, "Category", entry.category); y += 42;
         template = field(left, y, "Command template (use {{name}})", entry.template); y += 42;
-        parameterName = field(left, y, "New parameter name (optional)", ""); y += 42;
+        parameterName = field(left, y, "Parameter name", ""); y += 42;
         parameterDefault = field(left, y, "Parameter default value", ""); y += 42;
         parameterHint = field(left, y, "Parameter hint", ""); y += 42;
 
-        this.addRenderableWidget(Button.builder(Component.literal("Add parameter"), button -> addParameter())
-                .bounds(left, y, 145, 20).build());
-        this.addRenderableWidget(Button.builder(Component.literal("Save"), button -> save())
+        parameterAction = Button.builder(Component.literal("Add parameter"), button -> addOrUpdateParameter())
+                .bounds(left, y, 145, 20).build();
+        this.addRenderableWidget(parameterAction);
+        this.addRenderableWidget(Button.builder(Component.literal("Edit next"), button -> selectNextParameter())
                 .bounds(left + 155, y, 145, 20).build());
-        this.addRenderableWidget(Button.builder(Component.literal("Back"), button -> this.minecraft.gui.setScreen(parent))
+        y += 25;
+        this.addRenderableWidget(Button.builder(Component.literal("Remove selected"), button -> removeSelectedParameter())
+                .bounds(left, y, 145, 20).build());
+        dangerousButton = Button.builder(dangerLabel(), button -> {
+            entry.dangerous = !entry.dangerous;
+            dangerousButton.setMessage(dangerLabel());
+        }).bounds(left + 155, y, 145, 20).build();
+        this.addRenderableWidget(dangerousButton);
+
+        this.addRenderableWidget(Button.builder(Component.literal("Save"), button -> save())
                 .bounds(left, this.height - 32, 145, 20).build());
         this.addRenderableWidget(Button.builder(Component.literal("Preview"), button -> preview())
                 .bounds(left + 155, this.height - 32, 145, 20).build());
+        updateParameterStatus();
+    }
+
+    private Component dangerLabel() {
+        return Component.literal("Dangerous: " + (entry.dangerous ? "ON" : "OFF"));
+    }
+
+    private void updateParameterStatus() {
+        if (parameterAction != null) {
+            parameterAction.setMessage(Component.literal(selectedParameter >= 0 ? "Update parameter" : "Add parameter"));
+        }
     }
 
     private EditBox field(int x, int y, String hint, String value) {
@@ -58,16 +82,44 @@ public final class CommandEditorScreen extends Screen {
         return box;
     }
 
-    private void addParameter() {
+    private void selectNextParameter() {
+        if (entry.parameters.isEmpty()) return;
+        selectedParameter = (selectedParameter + 1) % entry.parameters.size();
+        CommandParameter parameter = entry.parameters.get(selectedParameter);
+        parameterName.setValue(parameter.name);
+        parameterDefault.setValue(parameter.defaultValue == null ? "" : parameter.defaultValue);
+        parameterHint.setValue(parameter.hint == null ? "" : parameter.hint);
+        updateParameterStatus();
+    }
+
+    private void addOrUpdateParameter() {
         String key = parameterName.getValue().trim();
-        if (key.isEmpty()) return;
-        boolean exists = entry.parameters.stream().anyMatch(p -> p.name.equals(key));
-        if (exists) return;
-        entry.parameters.add(new CommandParameter(key, key, parameterDefault.getValue(),
-                parameterHint.getValue(), true));
+        if (key.isEmpty() || !key.matches("[A-Za-z0-9_]+")) return;
+        boolean duplicate = entry.parameters.stream().anyMatch(p -> p.name.equals(key)
+                && (selectedParameter < 0 || entry.parameters.indexOf(p) != selectedParameter));
+        if (duplicate) return;
+        if (selectedParameter >= 0 && selectedParameter < entry.parameters.size()) {
+            CommandParameter old = entry.parameters.get(selectedParameter);
+            old.name = key;
+            old.label = key;
+            old.defaultValue = parameterDefault.getValue();
+            old.hint = parameterHint.getValue();
+        } else {
+            entry.parameters.add(new CommandParameter(key, key, parameterDefault.getValue(),
+                    parameterHint.getValue(), true));
+            selectedParameter = entry.parameters.size() - 1;
+        }
+        updateParameterStatus();
+    }
+
+    private void removeSelectedParameter() {
+        if (selectedParameter < 0 || selectedParameter >= entry.parameters.size()) return;
+        entry.parameters.remove(selectedParameter);
+        selectedParameter = -1;
         parameterName.setValue("");
         parameterDefault.setValue("");
         parameterHint.setValue("");
+        updateParameterStatus();
     }
 
     private void save() {
@@ -94,8 +146,10 @@ public final class CommandEditorScreen extends Screen {
                                    int mouseX, int mouseY, float delta) {
         super.extractRenderState(graphics, mouseX, mouseY, delta);
         graphics.text(this.font, "COMMAND DETAILS", this.width / 2 - 150, 20, 0xFFFFFFFF, true);
-        graphics.text(this.font, "Parameters are inserted as {{name}} in the template.", this.width / 2 - 150,
-                this.height - 55, 0xFFAAAAAA, false);
+        String selected = selectedParameter >= 0 && selectedParameter < entry.parameters.size()
+                ? "Editing: " + entry.parameters.get(selectedParameter).name
+                : "Parameters: " + entry.parameters.size() + "  (Edit next to modify)";
+        graphics.text(this.font, selected, this.width / 2 - 150, this.height - 55, 0xFFAAAAAA, false);
     }
 
     @Override
