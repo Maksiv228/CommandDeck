@@ -135,8 +135,7 @@ public final class CommandLibraryStore {
                     || normalized.equals(activeFile().toAbsolutePath().normalize())
                     || normalized.equals(legacyFile().toAbsolutePath().normalize())) return false;
             Files.createDirectories(normalized.getParent());
-            writeAtomically(normalized, GSON.toJson(new ProfileDocument(profile)));
-            return Files.exists(normalized);
+            return writeAtomically(normalized, GSON.toJson(new ProfileDocument(profile)));
         } catch (Exception exception) {
             System.err.println("[CommandDeck] Profile export failed: " + exception.getMessage());
             return false;
@@ -174,7 +173,7 @@ public final class CommandLibraryStore {
         }
     }
 
-    private static void writeAtomically(Path target, String content) {
+    private static boolean writeAtomically(Path target, String content) {
         try {
             Files.createDirectories(target.toAbsolutePath().getParent());
             Path temporary = target.resolveSibling(target.getFileName() + ".tmp");
@@ -188,8 +187,10 @@ public final class CommandLibraryStore {
             } catch (Exception ignored) {
                 Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING);
             }
+            return true;
         } catch (Exception exception) {
             System.err.println("[CommandDeck] Could not write " + target + ": " + exception.getMessage());
+            return false;
         }
     }
 }
