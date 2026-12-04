@@ -18,13 +18,13 @@ CommandDeck 0.3.0 introduces profile-based command libraries and automatic comma
 - Atomic JSON writes with backup copies
 - Search commands by name, category, or template
 - Preview, insert, and send commands; dangerous-command confirmation
-- Russian and English interface resources
+- Profile-scoped hotkeys; a key can invoke different macros depending on the active profile\n- Optional live command suggestions from Minecraft's Brigadier command tree; manual input is never restricted\n- Russian and English interface resources
 
 ### Profile files
 
 Profiles are stored in `.minecraft/config/commanddeck/profiles.json`; the active profile ID is stored separately in `active-profile.txt`.
 
-The profile editor includes a JSON path field. Relative paths are resolved from the Minecraft game directory. Export writes a versioned `commanddeck-profile` JSON document; import validates the format and creates a new profile rather than overwriting an existing one.
+The profile editor includes a JSON path field. The command editor accepts GLFW key codes for hotkeys (for example, F6 = 295). Hotkeys open the parameter preview; they do not execute commands immediately. Chat completion suggestions are optional and do not restrict manual entry. Relative paths are resolved from the Minecraft game directory. Export writes a versioned `commanddeck-profile` JSON document; import validates the format and creates a new profile rather than overwriting an existing one.
 
 ### Build
 
