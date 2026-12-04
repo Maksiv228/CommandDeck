@@ -57,4 +57,15 @@
   "screen.commanddeck.editor.keybind_hint": "63 = F6",
   "screen.commanddeck.editor.keybind_label": "Hotkey (SDL scancode)",
   "screen.commanddeck.editor.keybind_conflict": "Invalid code or key already used in this profile."
+,
+  "screen.commanddeck.profile.name": "Profile name",
+  "screen.commanddeck.profile.name_hint": "For example, CoreProtect + AuxProtect",
+  "screen.commanddeck.profile.rename": "Rename",
+  "screen.commanddeck.profile.delete": "Delete profile",
+  "screen.commanddeck.profile.name_required": "Enter a profile name.",
+  "screen.commanddeck.profile.name_exists": "A profile with that name already exists.",
+  "screen.commanddeck.profile.renamed": "Profile name saved.",
+  "screen.commanddeck.profile.last_profile": "The last remaining profile cannot be deleted.",
+  "screen.commanddeck.profile.confirm_delete": "Press Delete profile again to confirm.",
+  "screen.commanddeck.profile.deleted": "Profile deleted."
 }
