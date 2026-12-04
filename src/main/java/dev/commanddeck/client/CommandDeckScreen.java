@@ -128,7 +128,7 @@ public final class CommandDeckScreen extends Screen {
         String baseName = imported.name;
         String candidate = baseName;
         int suffix = 2;
-        while (profiles.stream().anyMatch(profile -> profile.name.equalsIgnoreCase(candidate))) {
+        while (containsProfileName(candidate)) {
             candidate = baseName + " (" + suffix++ + ")";
         }
         imported.name = candidate;
@@ -139,6 +139,13 @@ public final class CommandDeckScreen extends Screen {
         entries = new ArrayList<>(imported.commands);
         status = Component.translatable("screen.commanddeck.profile.imported", imported.name).getString();
         rebuildCommandButtons();
+    }
+
+    private boolean containsProfileName(String name) {
+        for (CommandProfile profile : profiles) {
+            if (profile.name.equalsIgnoreCase(name)) return true;
+        }
+        return false;
     }
 
     private void rebuildCommandButtons() {
