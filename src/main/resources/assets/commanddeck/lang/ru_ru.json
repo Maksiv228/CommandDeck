@@ -57,4 +57,15 @@
   "screen.commanddeck.editor.keybind_hint": "63 = F6",
   "screen.commanddeck.editor.keybind_label": "Горячая клавиша (SDL scancode)",
   "screen.commanddeck.editor.keybind_conflict": "Некорректный код или клавиша уже занята в профиле."
+,
+  "screen.commanddeck.profile.name": "Имя профиля",
+  "screen.commanddeck.profile.name_hint": "Например, CoreProtect + AuxProtect",
+  "screen.commanddeck.profile.rename": "Переименовать",
+  "screen.commanddeck.profile.delete": "Удалить профиль",
+  "screen.commanddeck.profile.name_required": "Укажите название профиля.",
+  "screen.commanddeck.profile.name_exists": "Профиль с таким названием уже существует.",
+  "screen.commanddeck.profile.renamed": "Название профиля сохранено.",
+  "screen.commanddeck.profile.last_profile": "Нельзя удалить последний профиль.",
+  "screen.commanddeck.profile.confirm_delete": "Нажмите «Удалить профиль» ещё раз для подтверждения.",
+  "screen.commanddeck.profile.deleted": "Профиль удалён."
 }
