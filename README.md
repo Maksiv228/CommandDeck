@@ -24,7 +24,7 @@ CommandDeck 0.3.0 introduces profile-based command libraries and automatic comma
 
 Profiles are stored in `.minecraft/config/commanddeck/profiles.json`; the active profile ID is stored separately in `active-profile.txt`.
 
-The profile editor includes a JSON path field. The command editor accepts GLFW key codes for hotkeys (for example, F6 = 295). Hotkeys open the parameter preview; they do not execute commands immediately. Chat completion suggestions are optional and do not restrict manual entry. Relative paths are resolved from the Minecraft game directory. Export writes a versioned `commanddeck-profile` JSON document; import validates the format and creates a new profile rather than overwriting an existing one.
+The profile editor includes a JSON path field. The command editor accepts SDL scancodes for hotkeys (for example, F6 = 63). Hotkeys open the parameter preview; they do not execute commands immediately. Chat completion suggestions are optional and do not restrict manual entry. Relative paths are resolved from the Minecraft game directory. Export writes a versioned `commanddeck-profile` JSON document; import validates the format and creates a new profile rather than overwriting an existing one.
 
 ### Build
 
