@@ -8,7 +8,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public final class CommandTemplate {
-    private static final Pattern TOKEN = Pattern.compile("<([A-Za-z0-9_]+)>|\\{\\{([A-Za-z0-9_]+)}}");
+    private static final Pattern TOKEN = Pattern.compile("<([^<>]+)>|\\{\\{([A-Za-z0-9_]+)}}");
 
     private CommandTemplate() {}
 
@@ -17,8 +17,8 @@ public final class CommandTemplate {
         if (template == null) return new ArrayList<>();
         Matcher matcher = TOKEN.matcher(template);
         while (matcher.find()) {
-            String name = matcher.group(1) != null ? matcher.group(1) : matcher.group(2);
-            names.putIfAbsent(name, Boolean.TRUE);
+            String name = (matcher.group(1) != null ? matcher.group(1) : matcher.group(2)).trim();
+            if (!name.isEmpty()) names.putIfAbsent(name, Boolean.TRUE);
         }
         return new ArrayList<>(names.keySet());
     }
@@ -46,7 +46,7 @@ public final class CommandTemplate {
         Matcher matcher = TOKEN.matcher(entry.template);
         StringBuffer result = new StringBuffer();
         while (matcher.find()) {
-            String key = matcher.group(1) != null ? matcher.group(1) : matcher.group(2);
+            String key = (matcher.group(1) != null ? matcher.group(1) : matcher.group(2)).trim();
             String value = values.getOrDefault(key, "");
             matcher.appendReplacement(result, Matcher.quoteReplacement(value));
         }
