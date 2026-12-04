@@ -52,6 +52,9 @@ public final class CommandLibraryStore {
                         if (profile.name == null || profile.name.isBlank()) profile.name = "Без названия";
                         if (profile.commands == null) profile.commands = new ArrayList<>();
                         for (CommandEntry command : profile.commands) {
+                            if (command == null) continue;
+                            if (command.name == null) command.name = "Без названия";
+                            if (command.category == null) command.category = "Общее";
                             if (command.parameters == null) command.parameters = new ArrayList<>();
                             if (command.template == null) command.template = "";
                         }
@@ -135,7 +138,7 @@ public final class CommandLibraryStore {
             CommandProfile profile;
             if (root.has("format")) {
                 if (!"commanddeck-profile".equals(root.get("format").getAsString())
-                        || !root.has("version") || root.get("version").getAsInt() > 1
+                        || !root.has("version") || root.get("version").getAsInt() != 1
                         || !root.has("profile")) return null;
                 profile = GSON.fromJson(root.getAsJsonObject("profile"), CommandProfile.class);
             } else {
@@ -147,6 +150,8 @@ public final class CommandLibraryStore {
             for (CommandEntry command : profile.commands) {
                 if (command == null) return null;
                 if (command.id == null || command.id.isBlank()) command.id = UUID.randomUUID().toString();
+                if (command.name == null || command.name.isBlank()) command.name = "Без названия";
+                if (command.category == null || command.category.isBlank()) command.category = "Общее";
                 if (command.parameters == null) command.parameters = new ArrayList<>();
                 if (command.template == null) command.template = "";
                 CommandTemplate.synchronizeParameters(command);
