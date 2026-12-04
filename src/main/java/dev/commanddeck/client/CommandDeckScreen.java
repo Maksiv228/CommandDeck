@@ -14,6 +14,7 @@ import java.util.Locale;
 public final class CommandDeckScreen extends Screen {
     private final Screen parent;
     private final List<CommandEntry> entries;
+    private final List<Button> commandButtons = new ArrayList<>();
     private EditBox search;
     private int listTop;
 
@@ -28,6 +29,7 @@ public final class CommandDeckScreen extends Screen {
         int left = this.width / 2 - 150;
         this.search = new EditBox(this.font, left, 42, 300, 20, Component.literal("Search"));
         this.search.setHint(Component.literal("Search commands..."));
+        this.search.setResponder(value -> rebuildCommandButtons());
         this.addRenderableWidget(this.search);
 
         this.addRenderableWidget(Button.builder(Component.literal("+ New command"), button ->
@@ -41,26 +43,44 @@ public final class CommandDeckScreen extends Screen {
     }
 
     private void rebuildCommandButtons() {
-        this.children().removeIf(child -> child instanceof Button);
+        for (Button button : commandButtons) {
+            this.removeWidget(button);
+        }
+        commandButtons.clear();
+
         int left = this.width / 2 - 150;
         int y = listTop;
         String query = search == null ? "" : search.getValue().toLowerCase(Locale.ROOT);
         for (CommandEntry entry : entries) {
             if (!entry.name.toLowerCase(Locale.ROOT).contains(query)
                     && !entry.category.toLowerCase(Locale.ROOT).contains(query)) continue;
-            if (y > this.height - 52) break;
-            this.addRenderableWidget(Button.builder(
+            if (y > this.height - 58) break;
+
+            Button edit = Button.builder(
                     Component.literal(entry.name + "  ·  " + entry.category),
                     button -> this.minecraft.gui.setScreen(new CommandEditorScreen(this, entry, this::reload)))
-                    .bounds(left, y, 300, 20).build());
+                    .bounds(left, y, 225, 20).build();
+            Button delete = Button.builder(Component.literal("Delete"), button -> delete(entry))
+                    .bounds(left + 231, y, 69, 20).build();
+            commandButtons.add(edit);
+            commandButtons.add(delete);
+            this.addRenderableWidget(edit);
+            this.addRenderableWidget(delete);
             y += 24;
         }
+    }
+
+    private void delete(CommandEntry entry) {
+        entries.removeIf(existing -> existing.id.equals(entry.id));
+        CommandLibraryStore.save(entries);
+        rebuildCommandButtons();
     }
 
     private void reload() {
         entries.clear();
         entries.addAll(CommandLibraryStore.load());
         clearWidgets();
+        commandButtons.clear();
         init();
     }
 
@@ -71,6 +91,8 @@ public final class CommandDeckScreen extends Screen {
         graphics.text(this.font, "Your reusable commands", this.width / 2 - 150, 25, 0xFFFFFFFF, true);
         if (entries.isEmpty()) {
             graphics.text(this.font, "No commands yet. Create your first command.", this.width / 2 - 145, 86, 0xFFAAAAAA, false);
+        } else if (commandButtons.isEmpty()) {
+            graphics.text(this.font, "No matching commands.", this.width / 2 - 145, 86, 0xFFAAAAAA, false);
         }
     }
 
