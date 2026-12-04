@@ -118,7 +118,7 @@ public final class CommandPreviewScreen extends Screen {
         String command = CommandTemplate.render(entry, current).trim();
         if (command.isBlank()) return;
         persistValues(current);
-        this.minecraft.gui.setScreen(new ChatScreen(command));
+        this.minecraft.gui.setScreen(new ChatScreen(command, false));
     }
 
     @Override
