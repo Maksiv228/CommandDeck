@@ -52,4 +52,9 @@
   "screen.commanddeck.profile.import_failed": "Не удалось импортировать JSON. Проверьте путь и формат.",
   "screen.commanddeck.editor.parameters_auto": "Параметры из шаблона (значения по умолчанию)",
   "screen.commanddeck.editor.parameters_hidden": "Не помещается на экран: ещё %s параметр(ов)",
+  "screen.commanddeck.editor.suggestions": "Подсказки из автодополнения чата (необязательно)",
+  "screen.commanddeck.editor.keybind": "Код клавиши",
+  "screen.commanddeck.editor.keybind_hint": "295 = F6",
+  "screen.commanddeck.editor.keybind_label": "Горячая клавиша (код GLFW)",
+  "screen.commanddeck.editor.keybind_conflict": "Некорректный код или клавиша уже занята в профиле."
 }
