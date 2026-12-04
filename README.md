@@ -2,22 +2,31 @@
 
 Client-side reusable command library for Minecraft Java Edition 26.3 (Fabric).
 
-## Current status
+## Version 0.3.0
 
-CommandDeck is an early test build. Version **0.2.0** includes the Russian interface localization (with English fallback) for the current library, editor, and preview screens.
+CommandDeck 0.3.0 introduces profile-based command libraries and automatic command-template parameters.
 
-## Features
+### Features
 
-- Local JSON storage for reusable commands
-- Search and delete saved entries
-- Command editor with named template parameters
-- Preview of the resulting command
-- Send a command or insert it into chat without sending
-- Confirmation before sending commands marked as dangerous
-- Remember recently used parameter values
+- Separate command profiles with a remembered active profile
+- Create and switch profiles without restarting Minecraft
+- Export and import profiles as versioned JSON documents
+- Automatic parameter discovery from `<parameter>` tokens in command templates
+- Default-value fields generated from the template
+- Legacy `{{parameter}}` placeholders remain supported
+- Existing command libraries are migrated into the default profile
+- Atomic JSON writes with backup copies
+- Search commands by name, category, or template
+- Preview, insert, and send commands; dangerous-command confirmation
 - Russian and English interface resources
 
-## Build
+### Profile files
+
+Profiles are stored in `.minecraft/config/commanddeck/profiles.json`; the active profile ID is stored separately in `active-profile.txt`.
+
+The profile editor includes a JSON path field. Relative paths are resolved from the Minecraft game directory. Export writes a versioned `commanddeck-profile` JSON document; import validates the format and creates a new profile rather than overwriting an existing one.
+
+### Build
 
 Requires JDK 25 and Gradle 9.8.2:
 
@@ -27,13 +36,13 @@ gradle build
 
 The distributable JAR is created in `build/libs/`.
 
-## Installation
+### Installation
 
 1. Install Fabric Loader for Minecraft 26.3 and Java 25.
-2. Download the mod JAR from the GitHub Releases page.
+2. Download the mod JAR from GitHub Releases.
 3. Put the JAR into `.minecraft/mods`.
 4. Launch the game with the Fabric profile.
 
-## Notes
+### Testing status
 
-This is an early test release. CI compilation is checked with GitHub Actions; in-game testing is still needed. Back up your worlds before testing.
+The release pipeline compiles the mod with GitHub Actions. In-game testing still requires a Minecraft 26.3 client. Back up your worlds and the `config/commanddeck` folder before testing.
