@@ -4,7 +4,18 @@ Client-side reusable command library for Minecraft Java Edition 26.3 (Fabric).
 
 ## Current status
 
-The repository contains a Java 25 / Fabric 26.3 build skeleton and a GitHub Actions build workflow. The initial client keybind is registered; the command library UI and persistence are next.
+CommandDeck is an early test build. Version **0.2.0** includes the Russian interface localization (with English fallback) for the current library, editor, and preview screens.
+
+## Features
+
+- Local JSON storage for reusable commands
+- Search and delete saved entries
+- Command editor with named template parameters
+- Preview of the resulting command
+- Send a command or insert it into chat without sending
+- Confirmation before sending commands marked as dangerous
+- Remember recently used parameter values
+- Russian and English interface resources
 
 ## Build
 
@@ -16,10 +27,13 @@ gradle build
 
 The distributable JAR is created in `build/libs/`.
 
-## Design
+## Installation
 
-- Client-only; no server-side mod installation required.
-- Commands use the normal player chat/command path.
-- Reusable templates with named parameters.
-- Preview before execution; never auto-send by default.
-- Local JSON storage and import/export.
+1. Install Fabric Loader for Minecraft 26.3 and Java 25.
+2. Download the mod JAR from the GitHub Releases page.
+3. Put the JAR into `.minecraft/mods`.
+4. Launch the game with the Fabric profile.
+
+## Notes
+
+This is an early test release. CI compilation is checked with GitHub Actions; in-game testing is still needed. Back up your worlds before testing.
