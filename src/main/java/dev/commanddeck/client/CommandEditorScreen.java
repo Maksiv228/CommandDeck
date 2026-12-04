@@ -4,6 +4,10 @@ import dev.commanddeck.model.CommandEntry;
 import dev.commanddeck.model.CommandParameter;
 import dev.commanddeck.model.CommandTemplate;
 import dev.commanddeck.storage.CommandLibraryStore;
+import com.mojang.brigadier.ParseResults;
+import com.mojang.brigadier.suggestion.Suggestion;
+import com.mojang.brigadier.suggestion.Suggestions;
+import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
@@ -22,7 +26,9 @@ public final class CommandEditorScreen extends Screen {
     private EditBox template;
     private Button dangerousButton;
     private final Map<String, EditBox> defaultFields = new LinkedHashMap<>();
+    private final java.util.List<Button> suggestionButtons = new java.util.ArrayList<>();
     private int parameterTop;
+    private String suggestionQuery = "";
 
     public CommandEditorScreen(Screen parent, CommandEntry entry, Runnable onSaved) {
         super(Component.translatable("screen.commanddeck.editor.title"));
@@ -39,12 +45,13 @@ public final class CommandEditorScreen extends Screen {
         name = field(left, 42, "screen.commanddeck.editor.name", entry.name, 300);
         category = field(left, 88, "screen.commanddeck.editor.category", entry.category, 300);
         template = field(left, 134, "screen.commanddeck.editor.template", entry.template, 300);
-        parameterTop = 184;
+        parameterTop = 224;
         template.setResponder(value -> {
             CommandTemplate.synchronizeParameters(entry);
             if (!new java.util.ArrayList<>(defaultFields.keySet()).equals(CommandTemplate.parameterNames(value))) {
                 rebuildParameterFields();
             }
+            requestSuggestions(value);
         });
 
         dangerousButton = Button.builder(dangerLabel(), button -> {
@@ -73,6 +80,47 @@ public final class CommandEditorScreen extends Screen {
         box.setValue(value == null ? "" : value);
         this.addRenderableWidget(box);
         return box;
+    }
+
+    private void requestSuggestions(String raw) {
+        for (Button button : suggestionButtons) this.removeWidget(button);
+        suggestionButtons.clear();
+        suggestionQuery = raw;
+        if (this.minecraft == null || this.minecraft.player == null || raw == null || raw.isBlank()) return;
+        String command = raw.startsWith("/") ? raw.substring(1) : raw;
+        if (command.isBlank()) return;
+        try {
+            var connection = this.minecraft.player.connection;
+            var dispatcher = connection.getCommands();
+            ClientSuggestionProvider provider = connection.getSuggestionsProvider();
+            ParseResults<ClientSuggestionProvider> parsed = dispatcher.parse(command, provider);
+            dispatcher.getCompletionSuggestions(parsed).thenAccept(result ->
+                    this.minecraft.execute(() -> showSuggestions(raw, result)));
+        } catch (Exception exception) {
+            // Suggestions are optional; manual command entry always remains available.
+        }
+    }
+
+    private void showSuggestions(String query, Suggestions suggestions) {
+        if (template == null || !template.getValue().equals(query)) return;
+        int left = this.width / 2 - 150;
+        int index = 0;
+        for (Suggestion suggestion : suggestions.getList()) {
+            if (index >= 3) break;
+            final Suggestion selected = suggestion;
+            Button button = Button.builder(Component.literal(selected.getText()), widget -> {
+                String current = template.getValue();
+                int offset = current.startsWith("/") ? 1 : 0;
+                int start = Math.min(current.length(), selected.getRange().getStart() + offset);
+                int end = Math.min(current.length(), selected.getRange().getEnd() + offset);
+                String updated = current.substring(0, start) + selected.getText() + current.substring(end);
+                template.setValue(updated);
+                template.setCursorPosition(Math.min(updated.length(), start + selected.getText().length()));
+            }).bounds(left + index * 102, 178, 98, 20).build();
+            suggestionButtons.add(button);
+            this.addRenderableWidget(button);
+            index++;
+        }
     }
 
     private void rebuildParameterFields() {
@@ -137,8 +185,10 @@ public final class CommandEditorScreen extends Screen {
         int left = this.width / 2 - 150;
         graphics.text(this.font, Component.translatable("screen.commanddeck.editor.heading"),
                 left, 20, 0xFFFFFFFF, true);
-        graphics.text(this.font, Component.translatable("screen.commanddeck.editor.parameters_auto"),
+        graphics.text(this.font, Component.translatable("screen.commanddeck.editor.suggestions"),
                 left, 164, 0xFFAAAAAA, false);
+        graphics.text(this.font, Component.translatable("screen.commanddeck.editor.parameters_auto"),
+                left, 207, 0xFFAAAAAA, false);
         int y = parameterTop + 6;
         int shown = 0;
         int availableRows = Math.max(1, (this.height - parameterTop - 78) / 25);
