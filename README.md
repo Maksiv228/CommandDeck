@@ -8,11 +8,11 @@ CommandDeck 0.3.0 introduces profile-based command libraries and automatic comma
 
 ### Features
 
-- Separate command profiles with a remembered active profile
+- Create, rename, delete, and switch separate command profiles with a remembered active profile
 - Create and switch profiles without restarting Minecraft
 - Export and import profiles as versioned JSON documents
 - Automatic parameter discovery from `<parameter>` tokens in command templates
-- Default-value fields generated from the template
+- Default-value fields generated from the template, with pagination for long macros
 - Legacy `{{parameter}}` placeholders remain supported
 - Existing command libraries are migrated into the default profile
 - Atomic JSON writes with backup copies
@@ -24,7 +24,7 @@ CommandDeck 0.3.0 introduces profile-based command libraries and automatic comma
 
 Profiles are stored in `.minecraft/config/commanddeck/profiles.json`; the active profile ID is stored separately in `active-profile.txt`.
 
-The profile editor includes a JSON path field. The command editor accepts SDL scancodes for hotkeys (for example, F6 = 63). Hotkeys open the parameter preview; they do not execute commands immediately. Chat completion suggestions are optional and do not restrict manual entry. Relative paths are resolved from the Minecraft game directory. Export writes a versioned `commanddeck-profile` JSON document; import validates the format and creates a new profile rather than overwriting an existing one.
+The profile manager includes profile naming, rename and guarded deletion controls, plus a JSON path field. The command editor accepts SDL scancodes for hotkeys (for example, F6 = 63). Hotkeys open the parameter preview; they do not execute commands immediately. Chat completion suggestions are optional and do not restrict manual entry. Relative paths are resolved from the Minecraft game directory. Export writes a versioned `commanddeck-profile` JSON document; import validates the format and creates a new profile rather than overwriting an existing one.
 
 ### Build
 
