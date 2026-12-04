@@ -1,0 +1,59 @@
+name: Release
+
+on:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: commanddeck-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.event.head_commit.message != 'Create first release workflow'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.8.2'
+      - name: Build mod
+        run: gradle build
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.1.0
+          name: CommandDeck v0.1.0 — First test release
+          prerelease: true
+          make_latest: false
+          generate_release_notes: true
+          body: |
+            ## Первый тестовый выпуск CommandDeck
+
+            Ранняя тестовая версия клиентского мода для Minecraft Java 26.3 (Fabric).
+
+            ### Что уже реализовано
+            - Библиотека пользовательских команд с локальным JSON-хранилищем
+            - Поиск по библиотеке и удаление записей
+            - Редактор команд и параметров шаблонов
+            - Предпросмотр итоговой команды
+            - Отправка команды и вставка её в чат без отправки
+            - Подтверждение перед отправкой команд, отмеченных как опасные
+            - Сохранение последних использованных значений параметров
+
+            ### Установка
+            1. Установите Fabric Loader для Minecraft 26.3 и Java 25.
+            2. Скачайте JAR из раздела Assets ниже.
+            3. Поместите JAR в папку `.minecraft/mods`.
+            4. Запустите игру с профилем Fabric.
+
+            ### Важно
+            Это ранняя тестовая сборка. Проверена компиляция в GitHub Actions, но полноценное тестирование в запущенной игре ещё требуется. Перед тестированием сделайте резервную копию миров.
+          files: build/libs/*.jar
