@@ -48,6 +48,7 @@ public final class CommandEditorScreen extends Screen {
         template = field(left, 134, "screen.commanddeck.editor.template", entry.template, 300);
         parameterTop = 224;
         template.setResponder(value -> {
+            collectDefaults();
             CommandTemplate.synchronizeParameters(entry);
             if (!new java.util.ArrayList<>(defaultFields.keySet()).equals(CommandTemplate.parameterNames(value))) {
                 rebuildParameterFields();
