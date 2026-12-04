@@ -28,17 +28,17 @@ jobs:
       - name: Publish GitHub release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.2.0
-          name: CommandDeck v0.2.0 — Russian localization
+          tag_name: v0.3.0
+          name: CommandDeck v0.3.0 — Russian localization
           prerelease: true
           make_latest: false
           generate_release_notes: true
           body: |
-            ## CommandDeck 0.2.0 — русская локализация
+            ## CommandDeck 0.3.0 — профили и редактор макросов
 
             Второй тестовый выпуск CommandDeck с русским языком интерфейса, встроенным непосредственно в JAR.
 
-            ### Новое в 0.2.0
+            ### Новое в 0.3.0
             - Полная русская локализация текущего интерфейса библиотеки, редактора и предпросмотра
             - Английская локализация оставлена как fallback
             - Новые команды по умолчанию получают русские названия и категорию
