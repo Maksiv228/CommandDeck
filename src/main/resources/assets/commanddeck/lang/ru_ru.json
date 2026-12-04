@@ -55,6 +55,6 @@
   "screen.commanddeck.editor.suggestions": "Подсказки из автодополнения чата (необязательно)",
   "screen.commanddeck.editor.keybind": "Код клавиши",
   "screen.commanddeck.editor.keybind_hint": "63 = F6",
-  "screen.commanddeck.editor.keybind_label": "Горячая клавиша (код GLFW)",
+  "screen.commanddeck.editor.keybind_label": "Горячая клавиша (SDL scancode)",
   "screen.commanddeck.editor.keybind_conflict": "Некорректный код или клавиша уже занята в профиле."
 }
