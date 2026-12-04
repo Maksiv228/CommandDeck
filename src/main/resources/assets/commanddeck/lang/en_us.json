@@ -55,6 +55,6 @@
   "screen.commanddeck.editor.suggestions": "Chat completion suggestions (optional)",
   "screen.commanddeck.editor.keybind": "Key code",
   "screen.commanddeck.editor.keybind_hint": "63 = F6",
-  "screen.commanddeck.editor.keybind_label": "Hotkey (GLFW code)",
+  "screen.commanddeck.editor.keybind_label": "Hotkey (SDL scancode)",
   "screen.commanddeck.editor.keybind_conflict": "Invalid code or key already used in this profile."
 }
