@@ -107,12 +107,22 @@ public final class CommandDeckScreen extends Screen {
     }
 
     private Path jsonPath() {
-        Path path = Path.of(jsonPath.getValue().trim());
-        return path.isAbsolute() ? path : Minecraft.getInstance().gameDirectory.toPath().resolve(path).normalize();
+        String raw = jsonPath.getValue().trim();
+        if (raw.isBlank()) return null;
+        try {
+            Path path = Path.of(raw);
+            return path.isAbsolute() ? path : Minecraft.getInstance().gameDirectory.toPath().resolve(path).normalize();
+        } catch (java.nio.file.InvalidPathException exception) {
+            return null;
+        }
     }
 
     private void exportProfile() {
         Path target = jsonPath();
+        if (target == null) {
+            status = Component.translatable("screen.commanddeck.profile.export_failed").getString();
+            return;
+        }
         if (CommandLibraryStore.exportProfile(activeProfile(), target)) {
             status = Component.translatable("screen.commanddeck.profile.exported", target.toString()).getString();
         } else {
@@ -122,6 +132,10 @@ public final class CommandDeckScreen extends Screen {
 
     private void importProfile() {
         Path source = jsonPath();
+        if (source == null) {
+            status = Component.translatable("screen.commanddeck.profile.import_failed").getString();
+            return;
+        }
         CommandProfile imported = CommandLibraryStore.importProfile(source);
         if (imported == null) {
             status = Component.translatable("screen.commanddeck.profile.import_failed").getString();
