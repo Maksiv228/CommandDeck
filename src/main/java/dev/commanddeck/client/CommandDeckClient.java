@@ -41,11 +41,10 @@ public final class CommandDeckClient implements ClientModInitializer {
                 return;
             }
 
-            long window = client.getWindow().getWindow();
             Set<Integer> downNow = new HashSet<>();
             for (CommandEntry command : activeCommands) {
                 int keyCode = command.keyCode;
-                if (keyCode < 0 || !InputConstants.isKeyDown(window, keyCode)) continue;
+                if (keyCode < 0 || !InputConstants.isKeyDown(keyCode)) continue;
                 downNow.add(keyCode);
                 if (!HELD_KEYS.contains(keyCode) && client.screen == null) {
                     client.gui.setScreen(new CommandPreviewScreen(null, command));
