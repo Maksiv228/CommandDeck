@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "commanddeck",
+  "version": "${version}",
+  "name": "CommandDeck",
+  "description": "A client-side library for reusable Minecraft commands.",
+  "authors": ["Maksiv228"],
+  "environment": "client",
+  "entrypoints": { "client": ["dev.commanddeck.client.CommandDeckClient"] },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "26.3",
+    "java": ">=25",
+    "fabric-api": ">=0.166.0"
+  }
+}
