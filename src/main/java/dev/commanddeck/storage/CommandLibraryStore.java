@@ -51,8 +51,8 @@ public final class CommandLibraryStore {
                         if (profile.id == null || profile.id.isBlank()) profile.id = UUID.randomUUID().toString();
                         if (profile.name == null || profile.name.isBlank()) profile.name = "Без названия";
                         if (profile.commands == null) profile.commands = new ArrayList<>();
+                        profile.commands.removeIf(java.util.Objects::isNull);
                         for (CommandEntry command : profile.commands) {
-                            if (command == null) continue;
                             if (command.name == null) command.name = "Без названия";
                             if (command.category == null) command.category = "Общее";
                             if (command.parameters == null) command.parameters = new ArrayList<>();
@@ -74,6 +74,13 @@ public final class CommandLibraryStore {
             } catch (Exception exception) {
                 System.err.println("[CommandDeck] Legacy library migration failed: " + exception.getMessage());
             }
+        }
+        migrated.commands.removeIf(java.util.Objects::isNull);
+        for (CommandEntry command : migrated.commands) {
+            if (command.name == null) command.name = "Без названия";
+            if (command.category == null) command.category = "Общее";
+            if (command.template == null) command.template = "";
+            if (command.parameters == null) command.parameters = new ArrayList<>();
         }
         List<CommandProfile> profiles = new ArrayList<>();
         profiles.add(migrated);
@@ -123,9 +130,13 @@ public final class CommandLibraryStore {
 
     public static boolean exportProfile(CommandProfile profile, Path target) {
         try {
-            Files.createDirectories(target.toAbsolutePath().getParent());
-            writeAtomically(target, GSON.toJson(new ProfileDocument(profile)));
-            return Files.exists(target);
+            Path normalized = target.toAbsolutePath().normalize();
+            if (normalized.equals(profilesFile().toAbsolutePath().normalize())
+                    || normalized.equals(activeFile().toAbsolutePath().normalize())
+                    || normalized.equals(legacyFile().toAbsolutePath().normalize())) return false;
+            Files.createDirectories(normalized.getParent());
+            writeAtomically(normalized, GSON.toJson(new ProfileDocument(profile)));
+            return Files.exists(normalized);
         } catch (Exception exception) {
             System.err.println("[CommandDeck] Profile export failed: " + exception.getMessage());
             return false;
