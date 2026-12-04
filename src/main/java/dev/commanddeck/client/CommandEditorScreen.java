@@ -30,6 +30,9 @@ public final class CommandEditorScreen extends Screen {
     private final Map<String, EditBox> defaultFields = new LinkedHashMap<>();
     private final java.util.List<Button> suggestionButtons = new java.util.ArrayList<>();
     private int parameterTop;
+    private int parameterPage;
+    private Button previousParameters;
+    private Button nextParameters;
 
     public CommandEditorScreen(Screen parent, CommandEntry entry, Runnable onSaved) {
         super(Component.translatable("screen.commanddeck.editor.title"));
@@ -51,6 +54,7 @@ public final class CommandEditorScreen extends Screen {
             collectDefaults();
             CommandTemplate.synchronizeParameters(entry);
             if (!new java.util.ArrayList<>(defaultFields.keySet()).equals(CommandTemplate.parameterNames(value))) {
+                parameterPage = 0;
                 rebuildParameterFields();
             }
             requestSuggestions(value);
@@ -72,6 +76,12 @@ public final class CommandEditorScreen extends Screen {
                 .bounds(left, this.height - 32, 145, 20).build());
         this.addRenderableWidget(Button.builder(Component.translatable("screen.commanddeck.editor.preview"), button -> preview())
                 .bounds(left + 155, this.height - 32, 145, 20).build());
+        previousParameters = Button.builder(Component.literal("‹"), button -> changeParameterPage(-1))
+                .bounds(left + 248, 202, 24, 18).build();
+        nextParameters = Button.builder(Component.literal("›"), button -> changeParameterPage(1))
+                .bounds(left + 276, 202, 24, 18).build();
+        this.addRenderableWidget(previousParameters);
+        this.addRenderableWidget(nextParameters);
         rebuildParameterFields();
     }
 
@@ -131,15 +141,30 @@ public final class CommandEditorScreen extends Screen {
         }
     }
 
+    private int parameterRowsPerPage() {
+        return Math.max(1, (this.height - parameterTop - 78) / 25);
+    }
+
+    private int parameterPageCount() {
+        return Math.max(1, (entry.parameters.size() + parameterRowsPerPage() - 1) / parameterRowsPerPage());
+    }
+
+    private void changeParameterPage(int direction) {
+        collectDefaults();
+        parameterPage = Math.max(0, Math.min(parameterPageCount() - 1, parameterPage + direction));
+        rebuildParameterFields();
+    }
+
     private void rebuildParameterFields() {
         for (EditBox field : defaultFields.values()) this.removeWidget(field);
         defaultFields.clear();
         int left = this.width / 2 - 150;
         int y = parameterTop;
-        int availableRows = Math.max(1, (this.height - parameterTop - 78) / 25);
-        int shown = 0;
-        for (CommandParameter parameter : entry.parameters) {
-            if (shown >= availableRows) break;
+        int availableRows = parameterRowsPerPage();
+        int start = parameterPage * availableRows;
+        int end = Math.min(entry.parameters.size(), start + availableRows);
+        for (int i = start; i < end; i++) {
+            CommandParameter parameter = entry.parameters.get(i);
             EditBox value = new EditBox(this.font, left + 82, y, 218, 20,
                     Component.translatable("screen.commanddeck.editor.parameter_default"));
             value.setMaxLength(256);
@@ -148,7 +173,6 @@ public final class CommandEditorScreen extends Screen {
             defaultFields.put(parameter.name, value);
             this.addRenderableWidget(value);
             y += 25;
-            shown++;
         }
     }
 
@@ -224,16 +248,15 @@ public final class CommandEditorScreen extends Screen {
                     left, this.height - 76, 0xFFFF5555, false);
         }
         int y = parameterTop + 6;
-        int shown = 0;
-        int availableRows = Math.max(1, (this.height - parameterTop - 78) / 25);
-        for (CommandParameter parameter : entry.parameters) {
-            if (shown++ >= availableRows) break;
-            graphics.text(this.font, Component.literal(parameter.name), left, y, 0xFFFFFFFF, false);
+        int start = parameterPage * parameterRowsPerPage();
+        int end = Math.min(entry.parameters.size(), start + parameterRowsPerPage());
+        for (int i = start; i < end; i++) {
+            graphics.text(this.font, Component.literal(entry.parameters.get(i).name), left, y, 0xFFFFFFFF, false);
             y += 25;
         }
-        if (entry.parameters.size() > defaultFields.size()) {
-            graphics.text(this.font, Component.translatable("screen.commanddeck.editor.parameters_hidden",
-                    entry.parameters.size() - defaultFields.size()), left, this.height - 76, 0xFFFFCC66, false);
+        if (parameterPageCount() > 1) {
+            graphics.text(this.font, Component.literal((parameterPage + 1) + "/" + parameterPageCount()),
+                    left + 224, 207, 0xFFAAAAAA, false);
         }
     }
 
