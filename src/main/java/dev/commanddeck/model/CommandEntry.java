@@ -6,8 +6,8 @@ import java.util.UUID;
 
 public final class CommandEntry {
     public String id = UUID.randomUUID().toString();
-    public String name = "New command";
-    public String category = "General";
+    public String name = "Новая команда";
+    public String category = "Общее";
     public String template = "";
     public int keyCode = -1;
     public boolean dangerous = false;
